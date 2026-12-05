@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>파도따라 길따라 | 대한민국 해안 둘레길 아카이브</title>
+  <meta
+    name="description"
+    content="코리아둘레길 해파랑길·남파랑길·서해랑길과 제주 올레길까지, 대한민국의 걷기 좋은 해안 둘레길을 직관적으로 탐색하고 완주를 기록해 보세요."
+  />
+
+  <!-- Fonts: Pretendard, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css"
+  />
+
+  <!-- Lucide Icons & Chart.js -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 실시간 바다 날씨 전광판 티커 -->
+  <div class="marine-ticker-bar" id="marineTickerBar" aria-label="실시간 해안 기상 전광판">
+    <div class="marine-ticker-label">
+      <span class="live-dot"></span>
+      <span>LIVE 해안 기상</span>
+    </div>
+    <div class="marine-ticker-viewport">
+      <div class="marine-ticker-track" id="marineTickerTrack"></div>
+    </div>
+  </div>
+
+  <!-- 상단 글래스모피즘 네비게이션 -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-inner">
+      <a href="#hero" class="brand" aria-label="파도따라 길따라 홈">
+        <span class="brand-mark" aria-hidden="true">
+          <i data-lucide="waves"></i>
+        </span>
+        <span>파도따라 길따라</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="주 메뉴">
+        <a href="#explorer">해안 코스 탐색</a>
+        <a href="#dashboard">기상·페이스 시뮬레이터</a>
+        <a href="#gallery">풍경 갤러리</a>
+        <a href="#stamps">완주 스탬프</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="#stamps" class="nav-progress-pill" id="navProgressPill" title="나의 해안길 완주율">
+          <i data-lucide="award" style="width:15px;height:15px;"></i>
+          <span class="mono" id="navStampCount">0 / 10</span>
+        </a>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="themeToggleBtn"
+          aria-label="나이트 오션 다크 모드 전환"
+          title="나이트 오션 테마 전환"
+        >
+          <i data-lucide="moon" id="themeIcon"></i>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn mobile-menu-btn"
+          id="mobileMenuBtn"
+          aria-label="모바일 메뉴 열기"
+          aria-expanded="false"
+        >
+          <i data-lucide="menu"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Hero Section -->
+    <section class="hero" id="hero">
+      <div class="hero-parallax-bg" id="heroParallaxBg">
+        <img
+          id="heroBgImg"
+          src=""
+          alt="햇살이 부서지는 대한민국 동해안 바다와 해안 둘레길 풍경"
+        />
+      </div>
+      <div class="hero-overlay" aria-hidden="true"></div>
+      <div class="hero-mist-layer" id="heroMistLayer" aria-hidden="true"></div>
+
+      <div class="container hero-content">
+        <div class="hero-text">
+          <span class="hero-kicker">
+            <i data-lucide="compass" style="width:16px;height:16px;"></i>
+            해파랑길 · 남파랑길 · 서해랑길 · 제주 올레길
+          </span>
+          <h1 class="hero-title">
+            파도의 호흡을 따라 걷는<br />
+            <span class="accent">대한민국 해안 둘레길</span>
+          </h1>
+          <p class="hero-subtitle">
+            동해의 푸른 해안단구부터 남해의 다도해 비렁길, 서해의 붉은 노을과 제주 현무암 길까지.
+            실시간 해안 기상·물때 가이드와 함께 나만의 바닷길 여정을 설계해 보세요.
+          </p>
+          <div class="hero-cta-group">
+            <a href="#explorer" class="btn btn-primary">
+              <span>해안 코스 탐색하기</span>
+              <i data-lucide="arrow-down-right" style="width:18px;height:18px;"></i>
+            </a>
+            <a href="#dashboard" class="btn btn-glass">
+              <i data-lucide="wind" style="width:18px;height:18px;"></i>
+              <span>도보 페이스 계산기</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 실시간 추천 해안 둘레길 요약 위젯 -->
+        <aside class="hero-widget" aria-label="오늘의 추천 해안 둘레길">
+          <div class="hero-widget-header">
+            <span class="live-badge">
+              <span class="live-dot"></span>
+              <span id="heroBadgeText">오늘의 추천 해안길</span>
+            </span>
+            <span class="mono" style="font-size:0.8rem;opacity:0.8;">37.68°N · 129.04°E</span>
+          </div>
+          <h2 id="heroTrailTitle">정동심곡 바다부채길</h2>
+          <div class="hero-widget-loc">
+            <i data-lucide="map-pin" style="width:15px;height:15px;"></i>
+            <span id="heroTrailRegion">강원 강릉시</span>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="hero-metric-box">
+              <span class="hero-metric-label">총 거리</span>
+              <span class="hero-metric-value mono" id="heroTrailDist">3.01 km</span>
+            </div>
+            <div class="hero-metric-box">
+              <span class="hero-metric-label">예상 소요 시간</span>
+              <span class="hero-metric-value" id="heroTrailTime">약 1시간 10분</span>
+            </div>
+            <div class="hero-metric-box">
+              <span class="hero-metric-label">현재 해안 기온 · 풍속</span>
+              <span class="hero-metric-value mono" id="heroTrailWeather">11°C · 4.2 m/s</span>
+            </div>
+            <div class="hero-metric-box">
+              <span class="hero-metric-label">걷기 난이도</span>
+              <span class="hero-metric-value" id="heroTrailDiff">쉬움·산책</span>
+            </div>
+          </div>
+
+          <button type="button" class="hero-widget-btn" id="heroOpenDetailBtn">
+            <span>추천 코스 고도·포토존 자세히 보기</span>
+            <i data-lucide="chevron-right" style="width:17px;height:17px;"></i>
+          </button>
+        </aside>
+      </div>
+
+      <!-- Wave Divider -->
+      <div class="wave-divider" aria-hidden="true">
+        <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+          <path
+            class="wave-fill-primary"
+            d="M0,44 C220,95 440,5 720,48 C1000,90 1220,18 1440,52 L1440,100 L0,100 Z"
+          ></path>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 2. Interactive Coastal Trail Explorer -->
+    <section class="section" id="explorer">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="section-eyebrow">
+            <i data-lucide="map" style="width:16px;height:16px;"></i>
+            Coastal Trail Explorer
+          </span>
+          <h2 class="section-title">취향과 체력에 맞는 해안 코스를 찾아보세요</h2>
+          <p class="section-desc">
+            권역, 난이도, 테마를 조합해 대한민국 대표 해안 둘레길 10곳을 실시간으로 탐색할 수 있습니다.
+            카드를 클릭하면 고도 프로필, 포토존, 준비물 체크리스트가 열립니다.
+          </p>
+        </header>
+
+        <div class="explorer-controls reveal">
+          <div class="search-row">
+            <div class="search-input-wrap">
+              <i data-lucide="search" style="width:18px;height:18px;"></i>
+              <label for="trailSearchInput" class="sr-only">코스 이름 또는 지역 검색</label>
+              <input
+                type="search"
+                id="trailSearchInput"
+                class="search-input"
+                placeholder="코스명, 지역, 키워드 검색 (예: 강릉, 다랭이, 오륙도, 노을)"
+              />
+            </div>
+
+            <div class="filter-meta">
+              <span class="result-count">
+                검색 결과 <strong class="mono" id="trailCountNum">10</strong>개
+              </span>
+              <button type="button" class="reset-filter-btn" id="resetFiltersBtn">
+                <i data-lucide="rotate-ccw" style="width:14px;height:14px;"></i>
+                <span>초기화</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="filter-groups">
+            <div class="filter-group" id="regionFilterGroup" role="group" aria-label="권역별 필터">
+              <span class="filter-label">권역</span>
+              <button type="button" class="filter-chip active" data-value="전체">전체</button>
+              <button type="button" class="filter-chip" data-value="동해안">동해안</button>
+              <button type="button" class="filter-chip" data-value="남해안">남해안</button>
+              <button type="button" class="filter-chip" data-value="서해안">서해안</button>
+              <button type="button" class="filter-chip" data-value="제주">제주</button>
+            </div>
+
+            <div class="filter-group" id="difficultyFilterGroup" role="group" aria-label="난이도별 필터">
+              <span class="filter-label">난이도</span>
+              <button type="button" class="filter-chip active" data-value="전체">전체</button>
+              <button type="button" class="filter-chip" data-value="쉬움·산책">쉬움·산책</button>
+              <button type="button" class="filter-chip" data-value="보통·트레킹">보통·트레킹</button>
+              <button type="button" class="filter-chip" data-value="도전·해안능선">도전·해안능선</button>
+            </div>
+
+            <div class="filter-group" id="themeFilterGroup" role="group" aria-label="테마별 필터">
+              <span class="filter-label">테마</span>
+              <button type="button" class="filter-chip active" data-value="전체">전체</button>
+              <button type="button" class="filter-chip" data-value="일출/일몰 명소">일출/일몰 명소</button>
+              <button type="button" class="filter-chip" data-value="해안 데크길">해안 데크길</button>
+              <button type="button" class="filter-chip" data-value="기암절벽">기암절벽</button>
+              <button type="button" class="filter-chip" data-value="갯벌/노을길">갯벌/노을길</button>
+              <button type="button" class="filter-chip" data-value="초보자 추천">초보자 추천</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="trail-grid" id="trailGrid" aria-live="polite"></div>
+      </div>
+
+      <!-- Wave Divider to Sand Section -->
+      <div class="wave-divider" aria-hidden="true">
+        <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+          <path
+            class="wave-fill-sand"
+            d="M0,56 C260,8 520,88 780,44 C1040,0 1240,74 1440,38 L1440,100 L0,100 Z"
+          ></path>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 3. Coastal Weather, Tide & Pace Dashboard -->
+    <section class="section section-sand" id="dashboard">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="section-eyebrow">
+            <i data-lucide="activity" style="width:16px;height:16px;"></i>
+            Weather, Tide & Pace Dashboard
+          </span>
+          <h2 class="section-title">바다 날씨와 물때를 읽고, 내 페이스에 맞게 걸으세요</h2>
+          <p class="section-desc">
+            해안가는 도심과 바람 세기와 체감온도가 다릅니다. 거리와 기온·풍속을 조절해 소요 시간과 추천 복장을 바로 확인하세요.
+          </p>
+        </header>
+
+        <div class="dashboard-grid">
+          <!-- 도보 페이스 & 해풍 체감온도 시뮬레이터 -->
+          <div class="panel-card reveal">
+            <h3 class="panel-title">
+              <i data-lucide="gauge" style="width:22px;height:22px;color:var(--color-teal);"></i>
+              도보 페이스 & 해풍 체감온도 시뮬레이터
+            </h3>
+            <p class="panel-subtitle">
+              슬라이더를 움직이면 예상 소요 시간, 칼로리, 해풍 체감온도 및 복장이 실시간 계산됩니다.
+            </p>
+
+            <div class="sim-controls">
+              <div>
+                <div class="sim-field-head">
+                  <label for="simDistance">코스 거리</label>
+                  <span class="sim-value-badge mono" id="simDistanceVal">10.0 km</span>
+                </div>
+                <input type="range" id="simDistance" min="1" max="30" step="0.5" value="10" />
+              </div>
+
+              <div>
+                <div class="sim-field-head">
+                  <span>걸음 속도 (페이스)</span>
+                  <span class="sim-value-badge mono" id="simSpeedVal">4.2 km/h</span>
+                </div>
+                <div class="pace-segment" id="paceSegment" role="group" aria-label="걸음 속도 선택">
+                  <button type="button" class="pace-btn" data-speed="3.0">느림 (3.0km/h)</button>
+                  <button type="button" class="pace-btn active" data-speed="4.2">보통 (4.2km/h)</button>
+                  <button type="button" class="pace-btn" data-speed="5.5">빠름 (5.5km/h)</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="sim-field-head">
+                  <label for="simTemp">해안 기온</label>
+                  <span class="sim-value-badge mono" id="simTempVal">14 °C</span>
+                </div>
+                <input type="range" id="simTemp" min="-5" max="35" step="1" value="14" />
+              </div>
+
+              <div>
+                <div class="sim-field-head">
+                  <label for="simWind">해풍 풍속</label>
+                  <span class="sim-value-badge mono" id="simWindVal">5.0 m/s</span>
+                </div>
+                <input type="range" id="simWind" min="0" max="20" step="0.5" value="5" />
+              </div>
+            </div>
+
+            <div class="sim-results-grid">
+              <div class="sim-result-card">
+                <span class="sim-result-label">예상 소요 시간</span>
+                <span class="sim-result-val mono" id="resDuration">2시간 23분</span>
+              </div>
+              <div class="sim-result-card">
+                <span class="sim-result-label">예상 소모 칼로리</span>
+                <span class="sim-result-val mono" id="resCalories">520 kcal</span>
+              </div>
+              <div class="sim-result-card">
+                <span class="sim-result-label">해풍 체감온도</span>
+                <span class="sim-result-val mono" id="resWindChill">11.4 °C</span>
+              </div>
+            </div>
+
+            <div class="outfit-box">
+              <div class="outfit-box-title">
+                <i data-lucide="shirt" style="width:17px;height:17px;"></i>
+                추천 해안 트레킹 복장 & 팁
+              </div>
+              <p id="resOutfit">가벼운 긴팔 기능성 티셔츠와 얇은 방풍 윈드브레이커를 레이어링하기 좋은 쾌적한 날씨입니다.</p>
+            </div>
+          </div>
+
+          <!-- 물때(간조/만조) & 해안 트레킹 안전 가이드 -->
+          <div class="panel-card reveal">
+            <h3 class="panel-title">
+              <i data-lucide="clock" style="width:22px;height:22px;color:var(--color-coral);"></i>
+              권역별 물때 현황 & 안전 가이드
+            </h3>
+            <p class="panel-subtitle">
+              한국 주요 해안 권역의 간조·만조 시각(예시 데이터)과 해안 데크·갯벌 통행 수칙입니다.
+            </p>
+
+            <div class="tide-list" id="tideList"></div>
+
+            <div class="accordion" id="safetyAccordion"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wave Divider back to Primary -->
+      <div class="wave-divider" aria-hidden="true">
+        <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+          <path
+            class="wave-fill-primary"
+            d="M0,40 C240,92 480,12 740,56 C1020,96 1260,24 1440,48 L1440,100 L0,100 Z"
+          ></path>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 4. Gallery & Walking Stamp Log -->
+    <section class="section" id="gallery">
+      <div class="container">
+        <header class="section-header reveal">
+          <span class="section-eyebrow">
+            <i data-lucide="camera" style="width:16px;height:16px;"></i>
+            Coastal Gallery
+          </span>
+          <h2 class="section-title">바다와 바람이 빚어낸 순간들</h2>
+          <p class="section-desc">
+            사진을 클릭하면 라이트박스로 크게 감상할 수 있습니다.
+          </p>
+        </header>
+
+        <div class="bento-gallery reveal" id="bentoGallery"></div>
+
+        <!-- Walking Stamp Log -->
+        <div class="stamp-board reveal" id="stamps">
+          <div class="stamp-header">
+            <div>
+              <span class="section-eyebrow" style="margin-bottom:4px;">
+                <i data-lucide="stamp" style="width:16px;height:16px;"></i>
+                My Coastal Stamp Book
+              </span>
+              <h3 style="margin:0;font-size:1.45rem;font-weight:800;">
+                나만의 해안 둘레길 완주 스탬프
+              </h3>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="stamp-rank-badge" id="stampRankBadge">
+                <i data-lucide="award" style="width:16px;height:16px;"></i>
+                <span id="stampRankText">해안길 입문자</span>
+              </span>
+              <span class="mono" style="font-weight:800;font-size:1.05rem;" id="stampProgressText">
+                0 / 10 (0%)
+              </span>
+              <button type="button" class="reset-filter-btn" id="resetStampsBtn">
+                <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                <span>기록 초기화</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="stampProgressBar">
+            <div class="progress-fill" id="stampProgressFill"></div>
+          </div>
+
+          <div class="stamp-grid" id="stampGrid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>파도따라 길따라</strong> · 대한민국 해안 둘레길 인터랙티브 가이드
+      </div>
+      <div style="font-size:0.84rem;color:var(--text-muted);">
+        기상·물때 정보는 데모용 목업 데이터이며, 실제 산행·트레킹 전 기상청 및 국립해양조사원 최신 특보를 확인하세요.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Trail Detail Modal -->
+  <div class="modal-backdrop" id="trailModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTrailTitle">
+    <div class="modal-dialog" id="trailModalDialog">
+      <div class="modal-hero">
+        <img id="modalHeroImg" src="" alt="" />
+        <button type="button" class="modal-close-btn" id="modalCloseBtn" aria-label="상세 모달 닫기">
+          <i data-lucide="x"></i>
+        </button>
+        <div class="modal-hero-overlay">
+          <span class="badge badge-region" id="modalRegionBadge" style="width:fit-content;margin-bottom:8px;"></span>
+          <h2 id="modalTrailTitle" style="margin:0 0 4px;font-size:1.55rem;font-weight:800;"></h2>
+          <p id="modalTrailSub" style="margin:0;font-size:0.92rem;opacity:0.88;"></p>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <p id="modalTrailSummary" style="margin:0;color:var(--text-secondary);"></p>
+
+        <div class="modal-meta-grid">
+          <div class="modal-meta-box">
+            <small>총 거리</small>
+            <strong class="mono" id="modalDist"></strong>
+          </div>
+          <div class="modal-meta-box">
+            <small>예상 소요</small>
+            <strong id="modalTime"></strong>
+          </div>
+          <div class="modal-meta-box">
+            <small>난이도</small>
+            <strong id="modalDiff"></strong>
+          </div>
+          <div class="modal-meta-box">
+            <small>좌표</small>
+            <strong class="mono" id="modalCoord" style="font-size:0.82rem;"></strong>
+          </div>
+        </div>
+
+        <div class="elevation-box">
+          <div class="elevation-header">
+            <strong style="display:flex;align-items:center;gap:6px;">
+              <i data-lucide="trending-up" style="width:18px;height:18px;color:var(--color-teal);"></i>
+              코스 고도·경사도 프로필 (Coastal Elevation Profile)
+            </strong>
+            <div class="elevation-stats mono" id="modalElevStats"></div>
+          </div>
+          <div class="elevation-chart-wrap" id="modalElevSvgWrap">
+            <canvas id="modalElevChart" aria-label="코스 고도 및 경사도 프로필 차트"></canvas>
+          </div>
+          <p id="modalTideNote" style="margin:10px 0 0;font-size:0.84rem;color:var(--text-muted);"></p>
+        </div>
+
+        <div class="modal-columns">
+          <div>
+            <h4 style="margin:0 0 10px;display:flex;align-items:center;gap:6px;">
+              <i data-lucide="camera" style="width:17px;height:17px;color:var(--color-coral);"></i>
+              주요 포토존
+            </h4>
+            <div class="photo-spot-list" id="modalPhotoSpots"></div>
+          </div>
+
+          <div>
+            <h4 style="margin:0 0 10px;display:flex;align-items:center;gap:6px;">
+              <i data-lucide="check-square" style="width:17px;height:17px;color:var(--color-mint);"></i>
+              인터랙티브 준비물 체크리스트
+            </h4>
+            <div class="checklist-items" id="modalChecklist"></div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary" id="modalToggleStampBtn">
+            <i data-lucide="stamp" style="width:18px;height:18px;"></i>
+            <span id="modalStampBtnText">완주 스탬프 찍기</span>
+          </button>
+          <button type="button" class="btn btn-glass" id="modalApplySimBtn" style="color:var(--text-primary);border-color:var(--border-subtle);background:var(--bg-primary);">
+            <i data-lucide="gauge" style="width:18px;height:18px;"></i>
+            <span>도보 시뮬레이터에 코스 거리 적용</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox-backdrop" id="lightboxBackdrop" role="dialog" aria-modal="true" aria-label="해안 풍경 확대 보기">
+    <div class="lightbox-content">
+      <div class="lightbox-img-wrap">
+        <img id="lightboxImg" src="" alt="" />
+        <button type="button" class="modal-close-btn" id="lightboxCloseBtn" aria-label="라이트박스 닫기">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="lightbox-footer">
+        <div>
+          <small id="lightboxRegion" style="color:#5EEAD4;font-weight:700;"></small>
+          <h3 id="lightboxTitle" style="margin:2px 0 4px;font-size:1.15rem;"></h3>
+          <p id="lightboxCaption" style="margin:0;font-size:0.9rem;color:rgba(255,255,255,0.8);"></p>
+        </div>
+        <div class="lightbox-nav">
+          <button type="button" class="icon-btn" id="lightboxPrevBtn" aria-label="이전 사진" style="background:rgba(255,255,255,0.14);color:#FFF;border-color:rgba(255,255,255,0.28);">
+            <i data-lucide="chevron-left"></i>
+          </button>
+          <button type="button" class="icon-btn" id="lightboxNextBtn" aria-label="다음 사진" style="background:rgba(255,255,255,0.14);color:#FFF;border-color:rgba(255,255,255,0.28);">
+            <i data-lucide="chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
